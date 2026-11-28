@@ -1,5 +1,6 @@
+import React from "react";
 import { notFound } from "next/navigation";
-import { EventAttributes } from "@/database";
+import { IEvent } from "@/database";
 import { getSimilarEventsBySlug } from "@/lib/actions/event.actions";
 import Image from "next/image";
 import BookEvent from "@/components/BookEvent";
@@ -91,7 +92,7 @@ const EventDetails = async ({ params }: { params: Promise<string> }) => {
 
   const bookings = 10;
 
-  const similarEvents: EventAttributes[] = await getSimilarEventsBySlug(slug);
+  const similarEvents: IEvent[] = await getSimilarEventsBySlug(slug);
 
   return (
     <section id="event">
@@ -165,7 +166,7 @@ const EventDetails = async ({ params }: { params: Promise<string> }) => {
         <h2>Similar Events</h2>
         <div className="events">
           {similarEvents.length > 0 &&
-            similarEvents.map((similarEvent: EventAttributes) => (
+            similarEvents.map((similarEvent: IEvent) => (
               <EventCard key={similarEvent.title} {...similarEvent} />
             ))}
         </div>
