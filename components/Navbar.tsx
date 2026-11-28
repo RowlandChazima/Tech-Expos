@@ -7,7 +7,7 @@ const Navbar = () => {
       <nav>
         <Link href="/" className="logo">
           <Image src="/icons/logo.png" alt="Logo" width={24} height={24} />
-          <p>Dev Event</p>
+          <p className="font-sans">Dev Event</p>
         </Link>
 
         <ul>

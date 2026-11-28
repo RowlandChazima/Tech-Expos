@@ -13,14 +13,14 @@ const ExploreBtn = () => {
     <button
       type={"button"}
       id={"explore-btn"}
-      className={"mt-7 mx-auto"}
+      className={"mt-7 mx-auto "}
       onClick={handleExploreClick}
     >
-      <a href="#events">
+      <a href="#events" className="text-[16px] gap-4">
         Explore Events
         <Image
           src="/icons/arrow-down.svg"
-          alt="arro-down"
+          alt="arrow-down"
           width={24}
           height={24}
         />
