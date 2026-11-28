@@ -1,66 +1,83 @@
 import { NextRequest, NextResponse } from "next/server";
 
-import { connectToDatabase } from "@/lib/mongodb";
-import { Event } from "@/database";
+import connectDB from "@/lib/mongodb";
+import Event, { IEvent } from "@/database/event.model";
 
-type RouteContext = {
-  params: Promise<{ slug?: string }> | { slug?: string };
+// Define route params type for type safety
+type RouteParams = {
+  params: Promise<{
+    slug: string;
+  }>;
 };
 
-type EventSlugResponse = {
-  message: string;
-  event?: unknown;
-};
-
-const isValidSlug = (slug: string): boolean =>
-  /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug);
-
+/**
+ * GET /api/events/[slug]
+ * Fetches a single events by its slug
+ */
 export async function GET(
-  _request: NextRequest,
-  context: RouteContext,
-): Promise<NextResponse<EventSlugResponse>> {
+  req: NextRequest,
+  { params }: RouteParams,
+): Promise<NextResponse> {
   try {
-    const { slug } = await context.params;
+    // Connect to database
+    await connectDB();
 
-    if (!slug || typeof slug !== "string") {
+    // Await and extract slug from params
+    const { slug } = await params;
+
+    // Validate slug parameter
+    if (!slug || typeof slug !== "string" || slug.trim() === "") {
       return NextResponse.json(
-        { message: "Slug is required." },
+        { message: "Invalid or missing slug parameter" },
         { status: 400 },
       );
     }
 
-    const normalizedSlug = slug.trim().toLowerCase();
+    // Sanitize slug (remove any potential malicious input)
+    const sanitizedSlug = slug.trim().toLowerCase();
 
-    if (!normalizedSlug || !isValidSlug(normalizedSlug)) {
-      return NextResponse.json(
-        { message: "Invalid slug format." },
-        { status: 400 },
-      );
-    }
+    // Query events by slug
+    const event = await Event.findOne({ slug: sanitizedSlug }).lean();
 
-    await connectToDatabase();
-
-    const event = await Event.findOne({ slug: normalizedSlug }).lean().exec();
-
+    // Handle events not found
     if (!event) {
       return NextResponse.json(
-        { message: "Event not found." },
+        { message: `Event with slug '${sanitizedSlug}' not found` },
         { status: 404 },
       );
     }
 
+    // Return successful response with events data
     return NextResponse.json(
-      { message: "Event fetched successfully.", event },
+      { message: "Event fetched successfully", event },
       { status: 200 },
     );
   } catch (error) {
-    console.error("Failed to fetch event by slug:", error);
+    // Log error for debugging (only in development)
+    if (process.env.NODE_ENV === "development") {
+      console.error("Error fetching events by slug:", error);
+    }
 
+    // Handle specific error types
+    if (error instanceof Error) {
+      // Handle database connection errors
+      if (error.message.includes("MONGODB_URI")) {
+        return NextResponse.json(
+          { message: "Database configuration error" },
+          { status: 500 },
+        );
+      }
+
+      // Return generic error with error message
+      return NextResponse.json(
+        { message: "Failed to fetch events", error: error.message },
+        { status: 500 },
+      );
+    }
+
+    // Handle unknown errors
     return NextResponse.json(
-      {
-        message: "Failed to fetch event.",
-        event: undefined,
-      },
+      { message: "An unexpected error occurred" },
       { status: 500 },
     );
   }
