@@ -18,12 +18,7 @@ const Page = async () => {
       </h1>
 
       <p className="text-center mt-10 font-medium text-[18px]">
-        {" "}
-        Hackathons, Meetups, and conferences, All in one Place
-
-      <p className="text-center mt-5">
         Hackathons, Meetups, and Conferences, All in One Place
-
       </p>
 
       <ExploreBtn />
