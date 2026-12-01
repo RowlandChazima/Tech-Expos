@@ -16,14 +16,14 @@ const Page = async () => {
       <h1 className="text-center">
         The Hub for Every Dev <br /> Event You Can't Miss
       </h1>
-<<<<<<< HEAD
+
       <p className="text-center mt-10 font-medium text-[18px]">
         {" "}
         Hackathons, Meetups, and conferences, All in one Place
-=======
+
       <p className="text-center mt-5">
         Hackathons, Meetups, and Conferences, All in One Place
->>>>>>> 70976217e3b1752dbfdb7f1e372cca424a229da9
+
       </p>
 
       <ExploreBtn />
